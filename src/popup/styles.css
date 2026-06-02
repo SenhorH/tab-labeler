@@ -203,3 +203,30 @@ input::placeholder {
   color: #64748b;
   font-size: 0.86rem;
 }
+
+.tab-item {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  border: 1px solid #e2e8f0;
+  border-radius: 7px;
+  padding: 8px;
+}
+
+.tab-label,
+.tab-meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tab-label {
+  color: #0f172a;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.tab-meta {
+  color: #64748b;
+  font-size: 0.74rem;
+}
