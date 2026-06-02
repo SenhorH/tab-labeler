@@ -1,0 +1,40 @@
+name: Bug report
+description: Report a problem with Browser Tab Renamer Extension.
+title: "bug: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for reporting a bug. Please include enough detail to reproduce it locally.
+  - type: input
+    id: browser
+    attributes:
+      label: Browser
+      description: Chrome, Edge, Brave, or another Chromium browser.
+      placeholder: Chrome 126
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Load the unpacked extension.
+        2. Open a web page.
+        3. Rename the tab.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true
+
