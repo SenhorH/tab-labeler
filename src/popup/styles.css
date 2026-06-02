@@ -13,8 +13,8 @@
 }
 
 body {
-  width: 360px;
-  min-height: 260px;
+  width: 380px;
+  min-height: 430px;
   margin: 0;
   background: #f8fafc;
 }
@@ -22,6 +22,30 @@ body {
 button,
 input {
   font: inherit;
+}
+
+button {
+  border: 0;
+  border-radius: 7px;
+  background: #0f172a;
+  color: #ffffff;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid #bae6fd;
+  outline-offset: 2px;
+}
+
+button:hover {
+  background: #1e293b;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
 }
 
 .popup-shell {
@@ -46,6 +70,13 @@ h1 {
   line-height: 1.25;
 }
 
+h2 {
+  margin: 0;
+  color: #0f172a;
+  font-size: 0.82rem;
+  line-height: 1.2;
+}
+
 .panel {
   border: 1px solid #dbe4ef;
   border-radius: 8px;
@@ -57,4 +88,118 @@ h1 {
   margin: 0;
   color: #64748b;
   font-size: 0.9rem;
+}
+
+.current-tab,
+.rename-form,
+.labeled-tabs {
+  display: grid;
+  gap: 10px;
+}
+
+.current-title {
+  display: -webkit-box;
+  min-height: 42px;
+  margin: 0;
+  overflow: hidden;
+  color: #334155;
+  font-size: 0.9rem;
+  line-height: 1.35;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+}
+
+.field span {
+  color: #475569;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.compact-field {
+  max-width: 92px;
+}
+
+input {
+  width: 100%;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  background: #ffffff;
+  color: #0f172a;
+  padding: 9px 10px;
+}
+
+input::placeholder {
+  color: #94a3b8;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.actions button {
+  min-height: 38px;
+}
+
+.secondary {
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+}
+
+.secondary:hover {
+  background: #f1f5f9;
+}
+
+.text-button {
+  min-height: 28px;
+  border: 0;
+  background: transparent;
+  color: #0369a1;
+  padding: 0;
+  font-size: 0.78rem;
+}
+
+.text-button:hover {
+  background: transparent;
+  color: #075985;
+}
+
+.status {
+  min-height: 18px;
+  margin: 0;
+  color: #475569;
+  font-size: 0.78rem;
+}
+
+.status[data-tone="error"] {
+  color: #b91c1c;
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.tabs-list {
+  display: grid;
+  gap: 8px;
+  max-height: 116px;
+  margin: 0;
+  overflow: auto;
+  padding: 0;
+  list-style: none;
+}
+
+.empty-state {
+  color: #64748b;
+  font-size: 0.86rem;
 }
