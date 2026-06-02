@@ -71,7 +71,7 @@ const renderPopup = () => {
 
         <div class="actions">
           <button id="save-label" type="submit">Rename</button>
-          <button id="reset-label" class="secondary" type="button">Reset</button>
+          <button id="reset-label" class="secondary" type="button" disabled>Reset</button>
         </div>
 
         <p id="status" class="status" data-tone="info" role="status">Ready.</p>
@@ -80,7 +80,7 @@ const renderPopup = () => {
       <section class="panel labeled-tabs" aria-labelledby="labeled-tabs-heading">
         <div class="section-heading">
           <h2 id="labeled-tabs-heading">Renamed tabs</h2>
-          <button id="clear-labels" class="text-button" type="button">Clear all</button>
+          <button id="clear-labels" class="text-button" type="button" disabled>Clear all</button>
         </div>
         <ul id="labeled-tabs-list" class="tabs-list">
           <li class="empty-state">No renamed tabs yet.</li>
@@ -172,6 +172,17 @@ const loadSavedLabelForCurrentTab = async () => {
   labelInput.value = savedLabel.label;
 };
 
+const updateActionState = async () => {
+  const resetButton = getRequiredElement<HTMLButtonElement>("#reset-label");
+  const clearButton = getRequiredElement<HTMLButtonElement>("#clear-labels");
+  const labels = await getLabels();
+  const activeLabel =
+    typeof activeTab?.id === "number" ? labels[String(activeTab.id)] : undefined;
+
+  resetButton.disabled = !activeLabel;
+  clearButton.disabled = Object.keys(labels).length === 0;
+};
+
 const hydratePopup = async () => {
   const labelInput = getRequiredElement<HTMLInputElement>("#label-input");
   const prefixInput = getRequiredElement<HTMLInputElement>("#prefix-input");
@@ -185,6 +196,7 @@ const hydratePopup = async () => {
     currentTitle.textContent = activeTab?.title ?? "Untitled tab";
     await loadSavedLabelForCurrentTab();
     await renderLabeledTabs();
+    await updateActionState();
   } catch (error) {
     console.error(error);
     currentTitle.textContent = "Unable to read current tab.";
@@ -214,6 +226,7 @@ const hydratePopup = async () => {
         didApply ? "info" : "error"
       );
       await renderLabeledTabs();
+      await updateActionState();
     } catch (error) {
       console.error(error);
       setStatus(error instanceof Error ? error.message : "Unable to save label.", "error");
@@ -238,6 +251,7 @@ const hydratePopup = async () => {
         didReset ? "info" : "error"
       );
       await renderLabeledTabs();
+      await updateActionState();
     } catch (error) {
       console.error(error);
       setStatus("Unable to reset this tab.", "error");
@@ -260,6 +274,7 @@ const hydratePopup = async () => {
       labelInput.value = "";
       setStatus("All labels cleared.");
       await renderLabeledTabs();
+      await updateActionState();
     } catch (error) {
       console.error(error);
       setStatus("Unable to clear labels.", "error");
