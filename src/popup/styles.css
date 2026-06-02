@@ -157,6 +157,27 @@ input::placeholder {
   background: #f1f5f9;
 }
 
+.preset-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.preset-button {
+  min-height: 30px;
+  border: 1px solid #dbe4ef;
+  background: #f8fafc;
+  color: #334155;
+  padding: 5px 8px;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.preset-button:hover {
+  background: #e0f2fe;
+  color: #0f172a;
+}
+
 .text-button {
   min-height: 28px;
   border: 0;

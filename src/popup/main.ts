@@ -14,6 +14,14 @@ import { MESSAGE_TYPES, type ExtensionMessage } from "../lib/messages";
 const app = document.querySelector<HTMLDivElement>("#app");
 let activeTab: Awaited<ReturnType<typeof getCurrentTab>> | undefined;
 
+const PRESETS = [
+  { prefix: "✅", label: "Done" },
+  { prefix: "🔥", label: "Important" },
+  { prefix: "📌", label: "Read later" },
+  { prefix: "🐛", label: "Bug" },
+  { prefix: "🧪", label: "Testing" }
+] as const;
+
 const getRequiredElement = <T extends HTMLElement>(selector: string): T => {
   const element = document.querySelector<T>(selector);
 
@@ -68,6 +76,21 @@ const renderPopup = () => {
           <span>Custom label</span>
           <input id="label-input" name="label" type="text" maxlength="80" placeholder="Design review" autocomplete="off" />
         </label>
+
+        <div class="preset-group" role="group" aria-label="Quick presets">
+          ${PRESETS.map(
+            (preset) => `
+              <button
+                class="preset-button"
+                type="button"
+                data-preset-prefix="${preset.prefix}"
+                data-preset-label="${preset.label}"
+              >
+                ${preset.prefix} ${preset.label}
+              </button>
+            `
+          ).join("")}
+        </div>
 
         <div class="actions">
           <button id="save-label" type="submit">Rename</button>
@@ -189,6 +212,7 @@ const hydratePopup = async () => {
   const form = getRequiredElement<HTMLFormElement>("#rename-form");
   const resetButton = getRequiredElement<HTMLButtonElement>("#reset-label");
   const clearButton = getRequiredElement<HTMLButtonElement>("#clear-labels");
+  const presetButtons = document.querySelectorAll<HTMLButtonElement>(".preset-button");
   const currentTitle = getRequiredElement<HTMLParagraphElement>("#current-tab-title");
 
   try {
@@ -279,6 +303,15 @@ const hydratePopup = async () => {
       console.error(error);
       setStatus("Unable to clear labels.", "error");
     }
+  });
+
+  presetButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      prefixInput.value = button.dataset.presetPrefix ?? "";
+      labelInput.value = button.dataset.presetLabel ?? "";
+      setStatus("Preset selected.");
+      labelInput.focus();
+    });
   });
 
   labelInput.focus();
