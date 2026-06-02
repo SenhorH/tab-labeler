@@ -46,6 +46,8 @@ const runtime = extensionApi.browser?.runtime ?? extensionApi.chrome?.runtime;
 let activeLabel: IncomingLabel | undefined;
 let naturalTitle = document.title;
 let isApplyingTitle = false;
+let observedTitleElement: HTMLTitleElement | null = null;
+let titleObserver: MutationObserver | undefined;
 
 const normalizeText = (value: string): string => value.trim().replace(/\s+/g, " ");
 
@@ -76,39 +78,67 @@ const resetLabel = (originalTitle?: string) => {
   writeTitle(originalTitle || naturalTitle || document.title);
 };
 
-const observeTitleChanges = () => {
-  const titleElement = document.querySelector("title");
-
-  if (!titleElement) {
+const handleTitleMutation = () => {
+  if (isApplyingTitle) {
     return;
   }
 
-  const observer = new MutationObserver(() => {
-    if (isApplyingTitle) {
-      return;
-    }
+  if (!activeLabel) {
+    naturalTitle = document.title;
+    return;
+  }
 
-    if (!activeLabel) {
-      naturalTitle = document.title;
-      return;
-    }
+  const desiredTitle = formatTitle(activeLabel);
 
-    const desiredTitle = formatTitle(activeLabel);
+  if (document.title !== desiredTitle) {
+    naturalTitle = document.title;
+    window.setTimeout(() => {
+      if (activeLabel) {
+        writeTitle(desiredTitle);
+      }
+    }, 0);
+  }
+};
 
-    if (document.title !== desiredTitle) {
-      naturalTitle = document.title;
-      window.setTimeout(() => {
-        if (activeLabel) {
-          writeTitle(desiredTitle);
-        }
-      }, 0);
-    }
-  });
+const ensureTitleElement = (): HTMLTitleElement => {
+  const existingTitle = document.querySelector("title");
 
-  observer.observe(titleElement, {
+  if (existingTitle) {
+    return existingTitle;
+  }
+
+  const titleElement = document.createElement("title");
+  titleElement.textContent = document.title;
+  document.head.append(titleElement);
+
+  return titleElement;
+};
+
+const observeTitleChanges = () => {
+  const titleElement = ensureTitleElement();
+
+  if (observedTitleElement === titleElement) {
+    return;
+  }
+
+  titleObserver?.disconnect();
+  observedTitleElement = titleElement;
+  titleObserver = new MutationObserver(handleTitleMutation);
+  titleObserver.observe(titleElement, {
     childList: true,
     characterData: true,
     subtree: true
+  });
+};
+
+const observeTitleElementReplacement = () => {
+  const headObserver = new MutationObserver(() => {
+    observeTitleChanges();
+    handleTitleMutation();
+  });
+
+  headObserver.observe(document.head, {
+    childList: true
   });
 };
 
@@ -154,6 +184,7 @@ runtime?.onMessage.addListener((message, _sender, sendResponse) => {
 });
 
 observeTitleChanges();
+observeTitleElementReplacement();
 
 void sendRuntimeMessage({
   type: MESSAGE_TYPES.CONTENT_READY,

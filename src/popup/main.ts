@@ -231,11 +231,13 @@ const hydratePopup = async () => {
     event.preventDefault();
 
     try {
+      const tabId = getActiveTabId();
+      const existingLabel = await getLabel(tabId);
       const savedLabel = await saveLabel({
-        tabId: getActiveTabId(),
+        tabId,
         label: labelInput.value,
         prefix: prefixInput.value,
-        originalTitle: activeTab?.title ?? "Untitled tab",
+        originalTitle: existingLabel?.originalTitle ?? activeTab?.title ?? "Untitled tab",
         url: activeTab?.url
       });
       const didApply = await notifyActiveTab({
