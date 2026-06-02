@@ -1,5 +1,3 @@
-import browser from "webextension-polyfill";
-
 export const LABELS_STORAGE_KEY = "tab-labeler.labels";
 
 export interface TabLabel {
@@ -27,7 +25,30 @@ export interface SaveLabelInput {
   url?: string;
 }
 
-const defaultStorage = browser.storage.local as LabelStorageArea;
+interface ExtensionStorageGlobal {
+  browser?: {
+    storage?: {
+      local?: LabelStorageArea;
+    };
+  };
+  chrome?: {
+    storage?: {
+      local?: LabelStorageArea;
+    };
+  };
+}
+
+const getDefaultStorage = (): LabelStorageArea => {
+  const extensionGlobal = globalThis as typeof globalThis & ExtensionStorageGlobal;
+  const storage =
+    extensionGlobal.browser?.storage?.local ?? extensionGlobal.chrome?.storage?.local;
+
+  if (!storage) {
+    throw new Error("browser.storage.local is unavailable.");
+  }
+
+  return storage;
+};
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
@@ -68,7 +89,7 @@ export const formatTabTitle = (label: Pick<TabLabel, "label" | "prefix">): strin
 };
 
 export const getLabels = async (
-  storage: LabelStorageArea = defaultStorage
+  storage: LabelStorageArea = getDefaultStorage()
 ): Promise<TabLabelMap> => {
   const result = await storage.get(LABELS_STORAGE_KEY);
 
@@ -77,7 +98,7 @@ export const getLabels = async (
 
 export const getLabel = async (
   tabId: number,
-  storage: LabelStorageArea = defaultStorage
+  storage: LabelStorageArea = getDefaultStorage()
 ): Promise<TabLabel | undefined> => {
   const labels = await getLabels(storage);
 
@@ -86,7 +107,7 @@ export const getLabel = async (
 
 export const saveLabel = async (
   input: SaveLabelInput,
-  storage: LabelStorageArea = defaultStorage
+  storage: LabelStorageArea = getDefaultStorage()
 ): Promise<TabLabel> => {
   if (!Number.isInteger(input.tabId) || input.tabId < 0) {
     throw new Error("A valid tab id is required.");
@@ -121,7 +142,7 @@ export const saveLabel = async (
 
 export const removeLabel = async (
   tabId: number,
-  storage: LabelStorageArea = defaultStorage
+  storage: LabelStorageArea = getDefaultStorage()
 ): Promise<void> => {
   const labels = await getLabels(storage);
   delete labels[String(tabId)];
@@ -129,7 +150,8 @@ export const removeLabel = async (
   await storage.set({ [LABELS_STORAGE_KEY]: labels });
 };
 
-export const clearLabels = async (storage: LabelStorageArea = defaultStorage): Promise<void> => {
+export const clearLabels = async (
+  storage: LabelStorageArea = getDefaultStorage()
+): Promise<void> => {
   await storage.remove(LABELS_STORAGE_KEY);
 };
-
