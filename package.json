@@ -1,0 +1,36 @@
+{
+  "name": "tab-labeler",
+  "version": "0.1.0",
+  "description": "Browser Tab Renamer Extension - rename tabs locally and bring order to chaotic sessions.",
+  "type": "module",
+  "license": "MIT",
+  "private": false,
+  "author": "SenhorH",
+  "keywords": [
+    "browser-extension",
+    "manifest-v3",
+    "tabs",
+    "privacy",
+    "typescript"
+  ],
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build",
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "webextension-polyfill": "^0.12.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^25.9.1",
+    "@types/webextension-polyfill": "^0.12.5",
+    "eslint": "^10.4.1",
+    "globals": "^17.6.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.60.1",
+    "vite": "^8.0.16",
+    "vitest": "^4.1.8"
+  }
+}

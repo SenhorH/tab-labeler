@@ -1,0 +1,8 @@
+<svg width="128" height="128" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tab Labeler icon">
+  <rect width="128" height="128" rx="28" fill="#172554"/>
+  <path d="M24 38C24 29.2 31.2 22 40 22H88C96.8 22 104 29.2 104 38V90C104 98.8 96.8 106 88 106H40C31.2 106 24 98.8 24 90V38Z" fill="#F8FAFC"/>
+  <path d="M36 42C36 37.6 39.6 34 44 34H84C88.4 34 92 37.6 92 42V50H36V42Z" fill="#38BDF8"/>
+  <path d="M42 66H86" stroke="#0F172A" stroke-width="8" stroke-linecap="round"/>
+  <path d="M42 84H70" stroke="#0F172A" stroke-width="8" stroke-linecap="round"/>
+</svg>
+
