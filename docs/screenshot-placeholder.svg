@@ -1,0 +1,13 @@
+<svg width="960" height="540" viewBox="0 0 960 540" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Screenshot placeholder">
+  <rect width="960" height="540" fill="#F8FAFC"/>
+  <rect x="268" y="64" width="424" height="412" rx="16" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+  <rect x="300" y="102" width="180" height="18" rx="9" fill="#0EA5E9"/>
+  <rect x="300" y="136" width="300" height="28" rx="8" fill="#0F172A"/>
+  <rect x="300" y="194" width="360" height="72" rx="10" fill="#F1F5F9" stroke="#DBE4EF"/>
+  <rect x="324" y="218" width="252" height="16" rx="8" fill="#64748B"/>
+  <rect x="300" y="288" width="76" height="48" rx="8" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <rect x="392" y="288" width="268" height="48" rx="8" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <rect x="300" y="356" width="174" height="44" rx="8" fill="#0F172A"/>
+  <rect x="486" y="356" width="174" height="44" rx="8" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <text x="480" y="452" text-anchor="middle" fill="#64748B" font-family="Arial, sans-serif" font-size="24">Screenshot placeholder</text>
+</svg>
