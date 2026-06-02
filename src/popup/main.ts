@@ -9,6 +9,7 @@ import {
   saveLabel,
   type TabLabel
 } from "../lib/labelStorage";
+import { MESSAGE_TYPES, type ExtensionMessage } from "../lib/messages";
 
 const app = document.querySelector<HTMLDivElement>("#app");
 let activeTab: Awaited<ReturnType<typeof getCurrentTab>> | undefined;
@@ -96,6 +97,19 @@ const getActiveTabId = (): number => {
 
   return activeTab.id;
 };
+
+const notifyTab = async (tabId: number, message: ExtensionMessage): Promise<boolean> => {
+  try {
+    await browser.tabs.sendMessage(tabId, message);
+    return true;
+  } catch (error) {
+    console.warn(error);
+    return false;
+  }
+};
+
+const notifyActiveTab = async (message: ExtensionMessage): Promise<boolean> =>
+  notifyTab(getActiveTabId(), message);
 
 const renderLabeledTabs = async () => {
   const list = getRequiredElement<HTMLUListElement>("#labeled-tabs-list");
@@ -188,8 +202,17 @@ const hydratePopup = async () => {
         originalTitle: activeTab?.title ?? "Untitled tab",
         url: activeTab?.url
       });
+      const didApply = await notifyActiveTab({
+        type: MESSAGE_TYPES.APPLY_LABEL,
+        label: savedLabel
+      });
 
-      setStatus(`Saved as "${formatTabTitle(savedLabel)}".`);
+      setStatus(
+        didApply
+          ? `Renamed to "${formatTabTitle(savedLabel)}".`
+          : "Saved locally. This page cannot be renamed by extensions.",
+        didApply ? "info" : "error"
+      );
       await renderLabeledTabs();
     } catch (error) {
       console.error(error);
@@ -199,10 +222,21 @@ const hydratePopup = async () => {
 
   resetButton.addEventListener("click", async () => {
     try {
-      await removeLabel(getActiveTabId());
+      const tabId = getActiveTabId();
+      const existingLabel = await getLabel(tabId);
+      await removeLabel(tabId);
+      const didReset = await notifyActiveTab({
+        type: MESSAGE_TYPES.RESET_LABEL,
+        originalTitle: existingLabel?.originalTitle
+      });
       prefixInput.value = "";
       labelInput.value = "";
-      setStatus("Current tab label reset.");
+      setStatus(
+        didReset
+          ? "Current tab title reset."
+          : "Label removed locally. This page cannot be updated by extensions.",
+        didReset ? "info" : "error"
+      );
       await renderLabeledTabs();
     } catch (error) {
       console.error(error);
@@ -212,6 +246,15 @@ const hydratePopup = async () => {
 
   clearButton.addEventListener("click", async () => {
     try {
+      const existingLabels = await getLabels();
+      await Promise.all(
+        Object.values(existingLabels).map((label) =>
+          notifyTab(label.tabId, {
+            type: MESSAGE_TYPES.RESET_LABEL,
+            originalTitle: label.originalTitle
+          })
+        )
+      );
       await clearLabels();
       prefixInput.value = "";
       labelInput.value = "";
