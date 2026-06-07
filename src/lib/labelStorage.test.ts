@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import {
   clearLabels,
+  deriveUrlKey,
+  findLabelByUrlKey,
   formatTabTitle,
   getLabel,
   getLabels,
@@ -142,6 +144,84 @@ describe("labelStorage", () => {
         originalTitle: "Original title",
         updatedAt: 100
       }
+    });
+  });
+
+  describe("deriveUrlKey", () => {
+    it("strips common tracker params", () => {
+      const a = deriveUrlKey("https://Example.com/path?utm_source=x&id=42");
+      const b = deriveUrlKey("https://example.com/path?id=42&gclid=abc");
+      expect(a).toBe("https://example.com/path?id=42");
+      expect(a).toBe(b);
+    });
+
+    it("sorts remaining query params for stability", () => {
+      expect(deriveUrlKey("https://example.com/p?b=2&a=1"))
+        .toBe("https://example.com/p?a=1&b=2");
+    });
+
+    it("lowercases the origin and drops trailing slashes", () => {
+      expect(deriveUrlKey("https://EXAMPLE.COM/Path/")).toBe("https://example.com/Path");
+    });
+
+    it("returns undefined for non-http(s) protocols", () => {
+      expect(deriveUrlKey("chrome://settings")).toBeUndefined();
+      expect(deriveUrlKey("about:blank")).toBeUndefined();
+      expect(deriveUrlKey("file:///etc/passwd")).toBeUndefined();
+    });
+
+    it("returns undefined for empty or unparseable input", () => {
+      expect(deriveUrlKey("")).toBeUndefined();
+      expect(deriveUrlKey("not a url")).toBeUndefined();
+    });
+  });
+
+  describe("findLabelByUrlKey", () => {
+    it("matches labels whose stored URL shares the derived key", async () => {
+      await saveLabel(
+        {
+          tabId: 1,
+          label: "Roadmap",
+          originalTitle: "Roadmap",
+          url: "https://Example.com/roadmap?utm_source=email"
+        },
+        storage
+      );
+      const found = await findLabelByUrlKey("https://example.com/roadmap", storage);
+      expect(found?.label).toBe("Roadmap");
+    });
+
+    it("returns the most recently updated match", async () => {
+      await saveLabel(
+        {
+          tabId: 1,
+          label: "Old",
+          originalTitle: "Old",
+          url: "https://example.com/p"
+        },
+        storage
+      );
+      // newer entry for the same URL
+      await new Promise((r) => setTimeout(r, 5));
+      await saveLabel(
+        {
+          tabId: 2,
+          label: "New",
+          originalTitle: "New",
+          url: "https://example.com/p"
+        },
+        storage
+      );
+      const found = await findLabelByUrlKey("https://example.com/p", storage);
+      expect(found?.label).toBe("New");
+    });
+
+    it("ignores labels with no stored URL", async () => {
+      await saveLabel(
+        { tabId: 1, label: "Bare", originalTitle: "Bare" },
+        storage
+      );
+      expect(await findLabelByUrlKey("https://example.com/p", storage)).toBeUndefined();
     });
   });
 });

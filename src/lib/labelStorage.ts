@@ -155,3 +155,100 @@ export const clearLabels = async (
 ): Promise<void> => {
   await storage.remove(LABELS_STORAGE_KEY);
 };
+
+/**
+ * Tracker / session query parameters that we strip before deriving a URL key.
+ * Two different visits to the same page with only these differing should map
+ * to the same key, so that a tab reopened in a new tabId re-uses its label.
+ */
+const TRACKER_PARAMS = new Set([
+  "utm_source",
+  "utm_medium",
+  "utm_campaign",
+  "utm_term",
+  "utm_content",
+  "gclid",
+  "fbclid",
+  "fb_action_ids",
+  "fb_action_types",
+  "fb_source",
+  "mc_cid",
+  "mc_eid",
+  "igshid",
+  "yclid",
+  "_ga",
+  "_gl"
+]);
+
+/**
+ * Build a stable, tracker-stripped key for a URL. Returns undefined for URLs
+ * we never want to key on (browser-internal pages, file URLs, malformed
+ * input) so callers can short-circuit.
+ *
+ * The key is `<lowercased origin>/<pathname>` with the trailing slash on
+ * bare origins dropped. Query and hash are dropped after the tracker strip
+ * so they don't fragment the key space.
+ */
+export const deriveUrlKey = (rawUrl: string): string | undefined => {
+  if (typeof rawUrl !== "string" || rawUrl.length === 0) {
+    return undefined;
+  }
+
+  let url: URL;
+  try {
+    url = new URL(rawUrl);
+  } catch {
+    return undefined;
+  }
+
+  // Browser-internal and local files are not useful as restore keys.
+  if (url.protocol !== "http:" && url.protocol !== "https:") {
+    return undefined;
+  }
+
+  // Drop tracker params; keep everything else (route, id, etc.) intact.
+  const kept: string[] = [];
+  for (const [k, v] of url.searchParams.entries()) {
+    if (TRACKER_PARAMS.has(k)) continue;
+    kept.push(`${encodeURIComponent(k)}=${encodeURIComponent(v)}`);
+  }
+  kept.sort();
+
+  const origin = url.origin.toLowerCase();
+  let pathname = url.pathname || "/";
+  // Collapse multiple slashes for cases like //foo that some servers emit.
+  pathname = pathname.replace(/\/+/g, "/");
+  if (pathname.length > 1 && pathname.endsWith("/")) {
+    pathname = pathname.slice(0, -1);
+  }
+
+  return kept.length === 0
+    ? `${origin}${pathname}`
+    : `${origin}${pathname}?${kept.join("&")}`;
+};
+
+/**
+ * Find a label whose stored URL maps to the same key as the supplied URL.
+ * Used by the background script when a tab is created or finishes loading
+ * and the tabId-keyed lookup misses: fall back to a stable URL hint.
+ *
+ * Returns the most recently updated match.
+ */
+export const findLabelByUrlKey = async (
+  rawUrl: string,
+  storage: LabelStorageArea = getDefaultStorage()
+): Promise<TabLabel | undefined> => {
+  const key = deriveUrlKey(rawUrl);
+  if (!key) return undefined;
+
+  const labels = await getLabels(storage);
+  let best: TabLabel | undefined;
+  for (const label of Object.values(labels)) {
+    if (!label.url) continue;
+    if (deriveUrlKey(label.url) !== key) continue;
+    if (!best || label.updatedAt > best.updatedAt) {
+      best = label;
+    }
+  }
+  return best;
+};
