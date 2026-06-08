@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tab Labeler — Settings</title>
+  </head>
+  <body>
+    <main id="app">
+      <h1>Tab Labeler</h1>
+      <p>Settings are stored locally in this browser profile.</p>
+      <form id="settings-form">
+        <label>
+          <input type="checkbox" name="syncLabels" />
+          Mirror labels to <code>chrome.storage.sync</code> (requires the
+          <code>storage</code> permission)
+        </label>
+        <label>
+          Preset prefixes
+          <span class="hint">Comma-separated. The popup lets you quick-apply any of these.</span>
+          <input type="text" name="presetPrefixes" />
+        </label>
+        <p class="status" role="status"></p>
+        <button type="submit">Save</button>
+      </form>
+    </main>
+    <script type="module" src="/src/options/main.ts"></script>
+  </body>
+</html>

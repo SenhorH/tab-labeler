@@ -4,6 +4,10 @@
   "short_name": "Tab Labeler",
   "version": "0.1.0",
   "description": "Rename browser tabs locally and bring order to chaotic sessions.",
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
   "action": {
     "default_title": "Rename this tab",
     "default_popup": "popup.html",
